@@ -1,0 +1,34 @@
+/* The page is a frame around the canvas: the game draws everything it shows. */
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #1b1210; }
+body {
+  display: grid;
+  place-items: center;
+  font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, sans-serif;
+  color: #f6e7c8;
+}
+#frame { width: min(96vw, 1280px); }
+#stage {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, .55), 0 0 0 1px rgba(246, 231, 200, .12);
+  background: #2a1c16;
+  touch-action: manipulation;
+}
+#hint {
+  margin: .6rem 0 0;
+  font-size: clamp(11px, 1.1vw, 14px);
+  letter-spacing: .02em;
+  text-align: center;
+  color: #cbb79a;
+}
+
+/* Screenshot mode (?shot=...): the page is exactly the canvas, so a capture is the game alone. */
+body.shot { display: block; background: #000; }
+body.shot #frame { width: 1280px; }
+body.shot #stage { border-radius: 0; box-shadow: none; }
+body.shot #hint { display: none; }
