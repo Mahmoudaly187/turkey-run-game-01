@@ -1,6 +1,7 @@
 // The two screens that bookend a run: the title, and the end card for caught or escaped.
 import { drawSky, drawMidground, drawGround, drawProps } from './scenery.js';
-import { STAGES } from './stage.js';
+import { STAGES, GROUND_Y } from './stage.js';
+import { Hazard } from './hazards.js';
 
 function vignette(ctx, strength = 0.55) {
   const g = ctx.createRadialGradient(640, 340, 260, 640, 360, 820);
@@ -27,7 +28,28 @@ export function drawTitle(ctx, run, best) {
   drawGround(ctx, 120, stage);
   drawProps(ctx, 120, stage);
 
-  // The chase, staged on the right: the turkey is ahead, the farmer is gaining on it.
+  // The chase, staged on the right: the turkey is ahead, the farmer is gaining on it, a cleaver is
+  // already in the air over the pair and corn is scattered along the track.
+  const knife = new Hazard('knife', 1046, 0);
+  knife.spin = 0.5;
+  knife.draw(ctx);
+  const pan = new Hazard('pan', 838, 0);
+  pan.phase = 0.9;
+  pan.draw(ctx);
+  for (let i = 0; i < 5; i++) {
+    ctx.save();
+    ctx.translate(660 + i * 52, GROUND_Y - 44 - (i % 2) * 10);
+    ctx.rotate(i * 0.7);
+    ctx.fillStyle = '#f7d06a';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 9, 13, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#c9962f';
+    ctx.beginPath();
+    ctx.ellipse(0, 3, 5, 7, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
   ctx.save();
   ctx.translate(600, 0);
   run.farmer.draw(ctx);
@@ -103,53 +125,72 @@ export function drawEnd(ctx, run) {
   drawSky(ctx, run.cam, stage);
   drawMidground(ctx, run.cam, stage);
   drawGround(ctx, run.cam, stage);
+  run.farmer.gap = escaped ? 420 : 118;
+  run.farmer.stride = 1.1;
+  run.turkey.stride = 2.2;
+  run.turkey.ducking = false;
+  // The tableau: the farmer on the left, the turkey clear of him on the right, so the pair reads.
+  ctx.save();
+  ctx.translate(-104, 0);
+  run.farmer.draw(ctx);
+  ctx.restore();
+  ctx.save();
+  ctx.translate(140, 0);
   run.turkey.draw(ctx, stage);
-  if (!escaped) run.farmer.draw(ctx);
-  vignette(ctx, escaped ? 0.35 : 0.7);
+  ctx.restore();
+  vignette(ctx, escaped ? 0.3 : 0.62);
 
   ctx.textAlign = 'center';
-  ctx.fillStyle = escaped ? '#ffe6bd' : '#ffb28f';
-  ctx.font = '900 96px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText(escaped ? 'ESCAPED!' : 'CAUGHT!', 640, 210);
+  ctx.textBaseline = 'alphabetic';
+  ctx.fillStyle = escaped ? '#ffe9c4' : '#ffb28f';
+  ctx.font = '900 92px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText(escaped ? 'ESCAPED!' : 'CAUGHT!', 640, 168);
 
-  ctx.fillStyle = 'rgba(255, 236, 200, .9)';
-  ctx.font = '600 24px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillStyle = 'rgba(255, 236, 200, .92)';
+  ctx.font = '600 23px ui-sans-serif, system-ui, sans-serif';
   ctx.fillText(
     escaped
       ? 'You made the gate. Somebody else is Thanksgiving dinner this year.'
       : 'The farmer has you by the tail feathers. The oven is already warm.',
     640,
-    258,
+    208,
   );
 
-  panel(ctx, 380, 300, 520, 236);
-  const stats = [
+  // The run's numbers, as one strip, so the end card reads at a glance when shrunk.
+  const cells = [
     ['DISTANCE', `${Math.floor(run.meters)} m`],
-    ['CORN GATHERED', String(run.corn)],
+    ['CORN', String(run.corn)],
     ['SCORE', String(Math.round(run.score))],
     ['BEST', String(run.best)],
   ];
-  stats.forEach((row, i) => {
-    const y = 356 + i * 44;
-    ctx.textAlign = 'left';
-    ctx.fillStyle = 'rgba(246, 231, 200, .7)';
-    ctx.font = '700 19px ui-sans-serif, system-ui, sans-serif';
-    ctx.fillText(row[0], 420, y);
-    ctx.textAlign = 'right';
+  cells.forEach((cell, i) => {
+    const x = 220 + i * 280;
+    ctx.fillStyle = 'rgba(28, 14, 10, .62)';
+    ctx.beginPath();
+    ctx.roundRect(x - 116, 244, 232, 96, 16);
+    ctx.fill();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(246, 231, 200, .72)';
+    ctx.font = '700 14px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillText(cell[0], x, 274);
     ctx.fillStyle = '#f0b357';
-    ctx.font = '800 24px ui-sans-serif, system-ui, sans-serif';
-    ctx.fillText(row[1], 860, y);
+    ctx.font = '800 34px ui-sans-serif, system-ui, sans-serif';
+    ctx.fillText(cell[1], x, 318);
   });
 
-  ctx.textAlign = 'center';
-  const pulse = 0.6 + Math.sin(Date.now() / 320) * 0.4;
+  const pulse = 0.62 + Math.sin(Date.now() / 320) * 0.38;
   ctx.globalAlpha = pulse;
+  ctx.fillStyle = 'rgba(255, 243, 214, .16)';
+  ctx.beginPath();
+  ctx.roundRect(390, 372, 500, 56, 14);
+  ctx.fill();
   ctx.fillStyle = '#fff3d6';
-  ctx.font = '800 28px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText('PRESS SPACE TO RUN AGAIN', 640, 610);
+  ctx.font = '800 26px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText('PRESS SPACE TO RUN AGAIN', 640, 409);
   ctx.globalAlpha = 1;
+
   ctx.fillStyle = 'rgba(255, 236, 200, .6)';
-  ctx.font = '600 17px ui-sans-serif, system-ui, sans-serif';
-  ctx.fillText('Tip: hold jump to flap across the knives, and duck under the pans.', 640, 660);
+  ctx.font = '600 16px ui-sans-serif, system-ui, sans-serif';
+  ctx.fillText('Tip: hold jump to flap across the knives, and duck under the pans.', 640, 700);
   ctx.textAlign = 'left';
 }
