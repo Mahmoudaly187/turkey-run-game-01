@@ -52,6 +52,39 @@ export function posePlay() {
   return { kind: 'play', run };
 }
 
+export function poseKitchen() {
+  const run = new Run(9);
+  run.meters = 712;
+  run.cam = 712 * 40;
+  run.speed = 720;
+  run.stage = stageFor(run.meters);
+  run.score = 9140;
+  run.corn = 48;
+  run.lives = 1;
+  run.combo = 0;
+  run.farmer.gap = 205;
+  run.turkey.y = GROUND_Y;
+  run.turkey.onGround = true;
+  run.turkey.ducking = true;
+  run.turkey.stride = 3.1;
+  placeHazards(run, [
+    ['pan', 486],
+    ['knife', 700],
+    ['oven', 906],
+    ['knife', 1150],
+  ]);
+  run.hazards[0].phase = 1.4;
+  run.hazards[1].spin = 0.22;
+  run.hazards[3].spin = -0.3;
+  run.kernels = [
+    { x: 560, y: GROUND_Y - 44, spin: 0.3, taken: false },
+    { x: 604, y: GROUND_Y - 44, spin: 1.2, taken: false },
+    { x: 830, y: GROUND_Y - 120, spin: 0.6, taken: false },
+    { x: 1040, y: GROUND_Y - 44, spin: 2.1, taken: false },
+  ];
+  return { kind: 'play', run };
+}
+
 export function poseEnd(kind = 'caught') {
   const run = new Run(4);
   run.meters = kind === 'escaped' ? 1000 : 742;
@@ -76,6 +109,7 @@ export function drawShot(ctx, shot) {
 
 export function shotFor(name, seed) {
   if (name === 'start' || name === 'title') return poseTitle();
+  if (name === 'kitchen') return poseKitchen();
   if (name === 'end') return poseEnd(seed % 2 === 0 ? 'escaped' : 'caught');
   return posePlay();
 }
